@@ -447,8 +447,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  // ★ 아래 따옴표 안에 구글 앱스 스크립트 웹 앱 주소(/exec)를 붙여넣으세요!
-  const GAS_WEB_APP_URL = '여기에_구글_웹앱_URL을_붙여넣으세요';
+  const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzE_uaMPRPYgq0yNEKHDV0_ArzEDl7wXG9p1yI4g56RzeNt7aHvey3SsqD5iGGacOVWKQ/exec';
 
   const SLOTS = [
     { id: '1타임', time: '09:30 ~ 10:00', maxCap: 4 },
@@ -465,9 +464,9 @@
   let cachedAdminPw = '';
 
   function escapeHtml(str) {
-    return String(str || '').replace(/[&<>"']/g, function(m) {
-      return ({ '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' })[m];
-    });
+    const div = document.createElement('div');
+    div.textContent = String(str || '');
+    return div.innerHTML;
   }
 
   function normalizeNo(no) {
@@ -501,10 +500,6 @@
     if (pw === null) return;
     if (!pw.trim()) {
       showToast('비밀번호를 입력해주세요.');
-      return;
-    }
-    if (!isUrlConfigured()) {
-      showToast('구글 웹앱 URL 설정이 필요합니다.');
       return;
     }
 
@@ -622,15 +617,7 @@
     });
   }
 
-  function isUrlConfigured() {
-    return GAS_WEB_APP_URL && GAS_WEB_APP_URL.startsWith('https://script.google.com/');
-  }
-
   async function loadData(notify) {
-    if (!isUrlConfigured()) {
-      if (notify) showToast('index.html 코드에 구글 웹앱 URL을 먼저 입력해주세요.');
-      return;
-    }
     try {
       const response = await fetch(GAS_WEB_APP_URL + '?t=' + Date.now());
       const res = await response.json();
@@ -653,7 +640,6 @@
     if (!no || Number(no) <= 0) return showToast('올바른 출석 번호를 입력해주세요.');
     if (!name) return showToast('이름을 입력해주세요.');
     if (!selectedSlotId) return showToast('희망하는 타임을 선택해주세요.');
-    if (!isUrlConfigured()) return showToast('구글 웹앱 URL 설정이 필요합니다.');
 
     const slotObj = SLOTS.find(s => s.id === selectedSlotId);
     const btn = document.getElementById('submitBtn');
